@@ -1,3 +1,14 @@
+import { createPublicClient, http } from 'viem';
+import { mainnet } from 'viem/chains';
+import { normalize } from 'viem/ens';
+import { ETHEREUM_RPC_URL } from './constants';
+
+// ENS resolution (including Basenames) always starts on Ethereum mainnet
+const ensClient = createPublicClient({
+  chain: mainnet,
+  transport: http(ETHEREUM_RPC_URL),
+});
+
 /**
  * Address Resolution Service for ENS and Basename
  * Resolves ENS names and basenames to Ethereum addresses
@@ -44,23 +55,12 @@ export class AddressResolver {
    */
   private async resolveEns(ensName: string): Promise<string> {
     try {
-      // For demo purposes, we'll use a public ENS resolver API
-      // In production, you'd want to use your own RPC endpoint
+      const resolvedAddress = await ensClient.getEnsAddress({ name: normalize(ensName) });
       
-      const response = await fetch(`https://api.ensdata.net/${ensName}`);
-      
-      if (!response.ok) {
-        throw new Error(`ENS resolution failed: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      
-      if (!data.address) {
+      if (!resolvedAddress) {
         throw new Error(`ENS name ${ensName} does not resolve to an address`);
       }
 
-      const resolvedAddress = data.address;
-      
       if (!this.isValidEthereumAddress(resolvedAddress)) {
         throw new Error(`ENS resolved to invalid address: ${resolvedAddress}`);
       }
@@ -132,11 +132,7 @@ export class AddressResolver {
    */
   private async resolveViaEns(fullName: string): Promise<string | null> {
     try {
-      const response = await fetch(`https://api.ensdata.net/${fullName}`);
-      if (response.ok) {
-        const data = await response.json();
-        return data.address || null;
-      }
+      return await ensClient.getEnsAddress({ name: normalize(fullName) });
     } catch (error) {
       console.log('ENS resolution failed:', error);
     }

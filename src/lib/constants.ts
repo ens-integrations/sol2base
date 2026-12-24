@@ -7,6 +7,10 @@ export const AVAILABLE_ENVIRONMENTS: readonly BridgeEnvironment[] = MAINNET_ENAB
   ? (["devnet", "mainnet"] as const)
   : (["devnet"] as const);
 
+// Ethereum mainnet RPC used to resolve ENS names and Basenames
+export const ETHEREUM_RPC_URL =
+  process.env.NEXT_PUBLIC_ETHEREUM_RPC_URL || "https://ethereum-rpc.publicnode.com";
+
 export type BridgeAssetKind = 'sol' | 'spl';
 export type BridgeEnvironment = 'devnet' | 'mainnet';
 
