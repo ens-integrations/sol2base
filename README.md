@@ -81,7 +81,7 @@ npm run dev
 - **frontend**: Next.js 15 with TypeScript and Tailwind CSS
 - **Solana integration**: Uses `@solana/wallet-adapter` and `@solana/web3.js`
 - **Bridge contracts**: Real Base/Solana bridge smart contracts
-- **address resolution**: ENS and Basename support via ethers.js
+- **address resolution**: ENS and Basename support via viem
 - **faucet**: CDP (Coinbase Developer Platform) Faucet integration
 
 ## 🎨 UI theme
